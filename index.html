@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Fukuoka Luxury Trip | Tsai Family</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Noto Sans TC', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        bg: '#0f172a',    /* Slate 900 */
+                        card: '#1e293b',  /* Slate 800 */
+                        text: '#e2e8f0',  /* Slate 200 */
+                        gold: '#fbbf24',  /* Amber 400 */
+                        goldDim: '#b45309',
+                        alert: '#ef4444', /* Red 500 */
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        body { -webkit-tap-highlight-color: transparent; background-color: #0f172a; }
+        
+        /* Smooth Fade In Animation */
+        .fade-enter { opacity: 0; transform: translateY(10px); }
+        .fade-enter-active { opacity: 1; transform: translateY(0); transition: opacity 0.4s ease, transform 0.4s ease; }
+        
+        /* Glassmorphism */
+        .glass { background: rgba(30, 41, 59, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    </style>
+</head>
+<body class="text-gray-200 font-sans antialiased pb-24" x-data="tripApp()">
+
+    <div class="fixed top-0 left-0 right-0 z-50 glass border-b border-gray-700/50 pt-safe-top">
+        <div class="px-5 py-4 flex justify-between items-center">
+            <div>
+                <h1 class="text-xl font-serif italic font-bold text-gold tracking-wide">Fukuoka 2025 <i class="fas fa-plane text-xs ml-1 opacity-70"></i></h1>
+                <p class="text-[10px] text-gray-400 uppercase tracking-widest mt-1">Tsai Family Exclusive Trip</p>
+            </div>
+            <button @click="showInfo = true" class="w-8 h-8 rounded-full border border-gray-600 flex items-center justify-center text-gold hover:bg-gold hover:text-bg transition duration-300">
+                <i class="fas fa-info text-sm"></i>
+            </button>
+        </div>
+
+        <div class="flex overflow-x-auto no-scrollbar px-4 pb-3 space-x-3">
+            <template x-for="(day, index) in days" :key="index">
+                <button 
+                    @click="activeDay = index; scrollToTop()"
+                    class="flex-shrink-0 flex flex-col items-center justify-center w-14 h-16 rounded-xl transition-all duration-300 border border-gray-700"
+                    :class="activeDay === index 
+                        ? 'bg-gradient-to-br from-gold to-goldDim text-bg font-bold shadow-lg shadow-gold/20 scale-105 border-none' 
+                        : 'bg-card text-gray-400 hover:bg-gray-700'">
+                    <span class="text-xs opacity-80" x-text="day.shortDate"></span>
+                    <span class="text-lg leading-none mt-1 font-serif" x-text="day.weekday"></span>
+                </button>
+            </template>
+        </div>
+    </div>
+
+    <main class="mt-40 px-5 transition-all duration-500 min-h-screen" id="main-content">
+        
+        <div class="mb-8" x-transition:enter="fade-enter" x-transition:enter-start="fade-enter" x-transition:enter-end="fade-enter-active" x-key="activeDay">
+            <div class="flex items-end justify-between">
+                <div>
+                    <h2 class="text-3xl font-serif text-white mb-1" x-text="days[activeDay].title.split(':')[1]"></h2>
+                    <span class="text-gold text-sm font-bold uppercase tracking-widest border-b border-gold pb-1" x-text="days[activeDay].title.split(':')[0]"></span>
+                </div>
+                <div class="text-right">
+                    <i class="fas fa-temperature-high text-gray-500 text-sm"></i>
+                </div>
+            </div>
+            <p class="text-gray-400 mt-4 text-sm leading-relaxed border-l-2 border-gray-700 pl-3" x-text="days[activeDay].desc"></p>
+            
+            <template x-if="days[activeDay].specialAlert">
+                <div class="mt-6 bg-gray-800/50 border border-red-500/30 rounded-lg p-4 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-20 h-20 bg-red-500/10 rounded-full -mr-10 -mt-10 blur-xl"></div>
+                    <h4 class="text-red-400 font-bold text-sm flex items-center mb-2"><i class="fas fa-exclamation-triangle mr-2"></i> 交通特別注意</h4>
+                    <ul class="text-xs text-gray-300 space-y-2 list-disc list-inside">
+                        <li>天神站：搭乘 <span class="text-white font-bold bg-red-900/50 px-1 rounded">急行/特急</span></li>
+                        <li>下車站：<span class="text-white">西鐵小郡 或 筑紫</span></li>
+                        <li>換乘：<span class="text-gold">同月台對面</span> 換乘普通車</li>
+                        <li>終點：<span class="text-white">三沢駅</span> (特急不停)</li>
+                    </ul>
+                </div>
+            </template>
+        </div>
+
+        <div class="relative border-l border-gray-700 ml-2 space-y-10 pb-12">
+            <template x-for="event in days[activeDay].events">
+                <div class="relative pl-8 group">
+                    <div class="absolute -left-[5px] top-2 w-2.5 h-2.5 rounded-full ring-4 ring-bg transition-colors duration-300"
+                         :class="event.warning ? 'bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.6)]' : 'bg-gold shadow-[0_0_8px_rgba(251,191,36,0.4)]'"></div>
+                    
+                    <div class="text-xs font-mono font-bold text-gold/80 mb-2 tracking-wider flex items-center gap-2">
+                        <span x-text="event.time"></span>
+                        <template x-if="event.warning">
+                            <span class="text-[10px] bg-red-900/50 text-red-300 px-1.5 py-0.5 rounded border border-red-500/20">務必準時</span>
+                        </template>
+                    </div>
+                    
+                    <div class="bg-card rounded-2xl overflow-hidden shadow-lg border border-gray-700/50 hover:border-gold/30 transition-all duration-300">
+                        
+                        <div class="h-32 w-full bg-gray-700 relative overflow-hidden">
+                             <img :src="'https://loremflickr.com/600/400/' + (event.imgKey || 'japan,travel') + '/all'" 
+                                 class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-500"
+                                 alt="Location Image">
+                            <div class="absolute inset-0 bg-gradient-to-t from-card to-transparent"></div>
+                            
+                            <a :href="'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(event.mapQuery || event.title)" 
+                               target="_blank"
+                               class="absolute bottom-3 right-3 w-8 h-8 rounded-full bg-gold/90 text-bg flex items-center justify-center shadow-lg hover:scale-110 transition-transform z-10">
+                                <i class="fas fa-location-arrow text-xs"></i>
+                            </a>
+                        </div>
+
+                        <div class="p-4 relative">
+                            <div class="flex justify-between items-start mb-2">
+                                <h3 class="font-bold text-lg text-white leading-tight" x-text="event.title"></h3>
+                            </div>
+                            
+                            <div class="flex flex-wrap gap-2 mb-3">
+                                <span class="text-[10px] px-2 py-0.5 rounded border border-gray-600 text-gray-400 uppercase tracking-wide"
+                                      x-text="event.type">
+                                </span>
+                                <template x-if="event.warning">
+                                    <span class="text-[10px] px-2 py-0.5 rounded border border-red-900 bg-red-900/20 text-red-400 uppercase tracking-wide">
+                                        <i class="fas fa-exclamation-circle mr-1"></i>重要
+                                    </span>
+                                </template>
+                            </div>
+
+                            <template x-if="event.note">
+                                <div class="text-sm text-gray-400 pt-3 border-t border-gray-700/50 leading-relaxed flex items-start gap-2">
+                                    <i class="fas fa-quote-left text-gray-600 text-xs mt-1"></i>
+                                    <p x-html="event.note"></p>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </main>
+
+    <a href="https://www.google.com/maps" target="_blank" 
+       class="fixed bottom-6 right-6 w-14 h-14 bg-gold text-bg rounded-full shadow-[0_0_20px_rgba(251,191,36,0.4)] flex items-center justify-center hover:bg-white transition-all active:scale-90 z-40">
+        <i class="fas fa-map text-xl"></i>
+    </a>
+
+    <div x-show="showInfo" class="fixed inset-0 z-[100] flex items-center justify-center px-4" style="display: none;">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" @click="showInfo = false" x-transition.opacity></div>
+        <div class="bg-card border border-gray-700 rounded-2xl w-full max-w-sm p-6 relative z-10 shadow-2xl transform transition-all" x-transition.scale>
+            <h3 class="text-xl font-serif text-gold mb-4 text-center">Trip Summary</h3>
+            <div class="space-y-4 text-sm text-gray-300">
+                <div class="flex items-center gap-3 bg-gray-800 p-3 rounded-lg">
+                    <i class="fas fa-car text-gold text-lg"></i>
+                    <div>
+                        <p class="font-bold text-white">自駕區間</p>
+                        <p class="text-xs text-gray-500">Day 2 晚上取車 - Day 5 晚上還車</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3 bg-gray-800 p-3 rounded-lg">
+                    <i class="fas fa-train text-gold text-lg"></i>
+                    <div>
+                        <p class="font-bold text-white">大眾運輸</p>
+                        <p class="text-xs text-gray-500">Day 6 太宰府 & Day 7 市區</p>
+                    </div>
+                </div>
+                <div class="bg-gray-800 p-3 rounded-lg border-l-2 border-alert">
+                    <p class="font-bold text-white mb-1"><i class="fas fa-heartbeat text-alert mr-1"></i> 健康管理</p>
+                    <p class="text-xs text-gray-400">適時補充便利商店雞胸肉、沙拉，平衡拉麵與燒肉的熱量。</p>
+                </div>
+            </div>
+            <button @click="showInfo = false" class="mt-6 w-full bg-white text-bg py-3 rounded-xl font-bold hover:bg-gold transition">Close</button>
+        </div>
+    </div>
+
+    <script>
+        function tripApp() {
+            return {
+                activeDay: 0,
+                showInfo: false,
+                scrollToTop() {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                },
+                days: [
+                    {
+                        shortDate: '12/12', weekday: 'Fri',
+                        title: 'Day 1: 抵達福岡',
+                        desc: '入境、領行李、入住休息。',
+                        events: [
+                            { time: '19:35', title: '抵達福岡機場', type: 'flight', imgKey: 'airport,night', note: '完成入境與領行李' },
+                            { time: '21:00', title: '搭計程車前往住宿', type: 'transport', imgKey: 'taxi,japan', note: '直接搭計程車最方便' },
+                            { time: '21:30', title: 'Sumiyoshi apartment', type: 'hotel', imgKey: 'apartment,modern', note: '辦理入住。若肚子餓推薦附近的 <strong>West Udon (ウエスト)</strong>。', mapQuery: 'Sumiyoshi apartment Fukuoka' }
+                        ]
+                    },
+                    {
+                        shortDate: '12/13', weekday: 'Sat',
+                        title: 'Day 2: 親子 & 潮流',
+                        desc: '玩具美術館、正宗雞湯鍋、裏原宿巡禮。',
+                        events: [
+                            { time: '08:30', title: 'Fuk Coffee', type: 'cafe', imgKey: 'latte,coffee', note: '享受福岡潮流咖啡氛圍' },
+                            { time: '10:00', title: '福岡玩具美術館', type: 'sight', imgKey: 'woodentoy,kids', note: 'LaLaport 1F，開門即入場，人潮最少。', mapQuery: 'Fukuoka Toy Museum' },
+                            { time: '11:30', title: 'Niko and... & 鋼彈', type: 'shop', imgKey: 'gundam,fukuoka', note: '參觀旗艦店與 1:1 Nu 鋼彈合影', mapQuery: 'LaLaport Fukuoka' },
+                            { time: '12:45', title: '博多華味鳥 (博多站前)', type: 'food', imgKey: 'hotpot,chicken', note: '午間限定水炊御膳 (CP值高)，需事先預約。', mapQuery: 'Hakata Hanamidori Hakata Station', warning: true },
+                            { time: '14:30', title: '天神大名潮流區', type: 'shop', imgKey: 'streetwear,fashion', note: 'Supreme, Neighborhood, Stussy 集中地。', mapQuery: 'Supreme Fukuoka' },
+                            { time: '18:00', title: 'Shin-Shin 拉麵', type: 'food', imgKey: 'ramen,pork', note: '天神本店，福岡必吃。', mapQuery: 'Shin-Shin Ramen Tenjin' },
+                            { time: '19:30', title: 'Sky Rental Store 取車', type: 'car', imgKey: 'rentalcar', note: '取車後請設定明日往高千穗的導航。', warning: true }
+                        ]
+                    },
+                    {
+                        shortDate: '12/14', weekday: 'Sun',
+                        title: 'Day 3: 高千穗 & 阿蘇',
+                        desc: '早鳥衝刺日，絕美峽谷與火山。',
+                        events: [
+                            { time: '06:30', title: '準時出門', type: 'transport', imgKey: 'highway,morning', note: '週日人多，務必提早出發以免沒車位。', warning: true },
+                            { time: '09:15', title: '御鹽井停車場', type: 'parking', imgKey: 'parking', note: '若滿位請依引導至第2/3/4停車場。', mapQuery: 'Oshioi Parking Lot' },
+                            { time: '09:30', title: '高千穗峽 划船', type: 'sight', imgKey: 'waterfall,boat', note: '已預約時段，請勿遲到。', mapQuery: 'Takachiho Gorge Boat Rental', warning: true },
+                            { time: '11:30', title: '千穗之家 流水麵', type: 'food', imgKey: 'noodles,bamboo', mapQuery: 'Chiho no Ie' },
+                            { time: '14:00', title: '阿蘇中岳火山口', type: 'sight', imgKey: 'volcano,smoke', mapQuery: 'Mount Aso Nakadake Crater' },
+                            { time: '15:00', title: '草千里 Green Park', type: 'sight', imgKey: 'grassland,horse', mapQuery: 'Kusasenri' },
+                            { time: '17:00', title: '前往由布院 (山路)', type: 'transport', imgKey: 'mountain,road', note: '天黑山路無路燈，請減速慢行！', warning: true },
+                            { time: '19:00', title: '晚餐：由布院 まぶし心', type: 'food', imgKey: 'beef,rice', note: '釜飯名店，或至超市採買。', mapQuery: 'Yufumabushi Shin Kinrinko' },
+                            { time: '20:30', title: '湯布院 良旅屋 ETAVIA', type: 'hotel', imgKey: 'onsen,hotel', mapQuery: 'Yufuin Ryoryoya ETAVIA' }
+                        ]
+                    },
+                    {
+                        shortDate: '12/15', weekday: 'Mon',
+                        title: 'Day 4: 動物園 & 由布院',
+                        desc: '叢林巴士體驗、金鱗湖散策。',
+                        events: [
+                            { time: '08:30', title: '九州自然動物園', type: 'sight', imgKey: 'safari,lion', note: '09:00 開園搶最早的叢林巴士票。', mapQuery: 'African Safari Japan', warning: true },
+                            { time: '09:30', title: '叢林巴士 Jungle Bus', type: 'activity', imgKey: 'bus,zoo', note: '近距離餵食體驗 (約 50 分鐘)。' },
+                            { time: '12:30', title: '由布院小吃午餐', type: 'food', imgKey: 'croquette,pudding', note: '金賞可樂餅、Milch布丁。' },
+                            { time: '13:30', title: '湯之坪街道 & 金鱗湖', type: 'sight', imgKey: 'lake,mist', note: '購買 B-Speak 蛋糕捲 (若有貨)。', mapQuery: 'Kinrin Lake' },
+                            { time: '16:00', title: '開車返回福岡', type: 'transport', imgKey: 'highway,car' },
+                            { time: '18:30', title: '燒肉 多牛 (博多站南)', type: 'food', imgKey: 'yakiniku,beef', note: 'CP值極高的和牛燒肉 (需現場排隊)。', mapQuery: 'Yakiniku Tagyu Hakata' }
+                        ]
+                    },
+                    {
+                        shortDate: '12/16', weekday: 'Tue',
+                        title: 'Day 5: 糸島海線',
+                        desc: '海景、布丁、烏龍麵。',
+                        events: [
+                            { time: '09:00', title: '二見浦夫妻石', type: 'sight', imgKey: 'torii,sea', mapQuery: 'Sakurai Futamigaura' },
+                            { time: '10:15', title: '芥屋大門觀光船', type: 'sight', imgKey: 'boat,sea', note: '若因風浪停駛，改去龍貓步道。', mapQuery: 'Keya no Oto' },
+                            { time: '11:30', title: '糸島海鮮餐廳', type: 'food', imgKey: 'seafood,restaurant', mapQuery: 'Itoshima Seafood Restaurant Futamigaura' },
+                            { time: '13:30', title: '花鹽布丁 & 採購', type: 'food', imgKey: 'pudding,salt', mapQuery: 'Mataichi no Shio' },
+                            { time: '19:30', title: '還車 (Sky Rental)', type: 'car', imgKey: 'car,rental', warning: true },
+                            { time: '20:00', title: '資桑烏龍麵', type: 'food', imgKey: 'udon,tempura', note: '推薦：肉牛蒡天婦羅烏龍麵！在地靈魂美食。', mapQuery: 'Sukesan Udon' }
+                        ]
+                    },
+                    {
+                        shortDate: '12/17', weekday: 'Wed',
+                        title: 'Day 6: 草莓 & 太宰府',
+                        desc: '西鐵電車一日遊，注意轉乘。',
+                        specialAlert: true,
+                        events: [
+                            { time: '08:20', title: '前往天神站', type: 'transport', imgKey: 'station,train' },
+                            { time: '10:00', title: '福田農場 採草莓', type: 'sight', imgKey: 'strawberry,farm', note: '從三沢駅步行或計程車。', mapQuery: 'Fukuda Farm Ogori' },
+                            { time: '12:30', title: '太宰府表參道', type: 'food', imgKey: 'streetfood,japan', note: '暖暮拉麵、梅枝餅。', mapQuery: 'Dazaifu Tenmangu' },
+                            { time: '13:30', title: '太宰府天滿宮', type: 'sight', imgKey: 'shrine,japan' },
+                            { time: '15:00', title: '太宰府遊樂園', type: 'sight', imgKey: 'amusementpark,retro' },
+                            { time: '18:30', title: '天神屋台 小金ちゃん', type: 'food', imgKey: 'foodstall,night', note: '體驗屋台炒拉麵。', mapQuery: 'Kokinchantei' }
+                        ]
+                    },
+                    {
+                        shortDate: '12/18', weekday: 'Thu',
+                        title: 'Day 7: 聖誕市集',
+                        desc: '麵包超人、運河城水舞。',
+                        events: [
+                            { time: '10:00', title: '麵包超人博物館', type: 'sight', imgKey: 'anpanman,cartoon', note: '午餐於館內享用，輕鬆方便。', mapQuery: 'Fukuoka Anpanman Children\'s Museum' },
+                            { time: '14:00', title: '川端通商店街', type: 'shop', imgKey: 'market,arcade', mapQuery: 'Kawabata Shopping Arcade' },
+                            { time: '16:00', title: '博多運河城', type: 'shop', imgKey: 'fountain,mall', note: '觀賞水舞秀。', mapQuery: 'Canal City Hakata' },
+                            { time: '18:30', title: '聖誕市集', type: 'sight', imgKey: 'christmasmarket,night', note: '博多車站前，氣氛滿點。', mapQuery: 'JR Hakata Station' }
+                        ]
+                    },
+                    {
+                        shortDate: '12/19', weekday: 'Fri',
+                        title: 'Day 8: 返台',
+                        desc: '最後午餐、前往機場。',
+                        events: [
+                            { time: '11:00', title: '退房', type: 'hotel', imgKey: 'hotel,lobby' },
+                            { time: '12:00', title: '博多一双拉麵', type: 'food', imgKey: 'ramen,soup', note: '完美的最後一餐。', mapQuery: 'Hakata Issou' },
+                            { time: '17:30', title: '前往福岡機場', type: 'transport', imgKey: 'airport,departure', warning: true },
+                            { time: '20:35', title: '班機起飛', type: 'flight', imgKey: 'airplane,sky' }
+                        ]
+                    }
+                ]
+            }
+        }
+    </script>
+</body>
+</html>
